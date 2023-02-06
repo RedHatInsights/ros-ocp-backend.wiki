@@ -1,4 +1,6 @@
-# Download and install Go
+# Installation
+
+## Download and install Go
 ros-ocp-backend is written in go 1.19. To download go run below commands below steps. 
 
 ```bash
@@ -9,8 +11,23 @@ ros-ocp-backend is written in go 1.19. To download go run below commands below s
 # go version
 ```
 
-# Usage
 
+## Clone the repository
+```bash
+# git clone https://github.com/RedHatInsights/ros-ocp-backend.git
+```
+Update /etc/hosts
+```text
+127.0.0.1       kafka
+127.0.0.1       minio
+```
+
+Install librdkafka and librdkafka-devel packages
+```bash
+# dnf install -y librdkafka librdkafka-devel
+```
+
+# Usage
 ## Run dependent services
 ros-ocp-backend dependence on few services like Kafka, Ingress, Kruize etc. Before starting ros-ocp-backend we first need to start all other services inside docker container. 
 
@@ -18,6 +35,7 @@ ros-ocp-backend dependence on few services like Kafka, Ingress, Kruize etc. Befo
 # cd scripts
 # docker-compose up
 ```
+Note - If you are unable to pull image from quay.io then try to login quay.io using `docker login quay.io` and run `docker-compose up` again. 
 
 ## Start ROS-OCP-Backend
 
@@ -59,18 +77,18 @@ Patches to fix bugs or add new features are always appreciated. If you are going
 1. Create a fork of ros-ocp-backend repo in your github account
 2. Create a feature/topic branch
    
-   ```
-   git checkout -b <branchName>
+   ```bash
+   # git checkout -b <branchName>
    ```
 3. Make changes and commit. Please reference the issue number this commit addresses via “Refs” or “Fixes” in the commit message.
 
-   ```
-   git add <modifiedFile(s)>
-   git commit -m 'Fixes #<bug> - <message>'
+   ```bash
+   # git add <modifiedFile(s)>
+   # git commit -m 'Fixes #<bug> - <message>'
    ```
 4. Push topic branch to your fork
 
-   ```
-   git push origin <branchName>
+   ```bash
+   # git push origin <branchName>
    ```
 5. [Issue a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests)
