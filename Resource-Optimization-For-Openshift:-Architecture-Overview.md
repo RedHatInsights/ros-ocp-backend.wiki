@@ -20,6 +20,6 @@ Cost management operator creates an archive with two types of files: 1st manifes
 
 ![](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/images/cost%20mgmt%20report.png)
 
-Manifest.json files contain metadata like cluster_id, cr_status, start and end time etc. Full example of manifest.json can be found - [here](http://dhcp131-80.gsslab.pnq2.redhat.com/supatil/cost-mgmt/manifest.json)
+Manifest.json files contain metadata like cluster_id, cr_status, start and end time etc. Full example of manifest.json can be found - [here](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/examples/cost-mgmt%20report/manifest.json)
 
-csv files contain metrics collected from prometheus instance. Example of csv file - [here](http://dhcp131-80.gsslab.pnq2.redhat.com/supatil/cost-mgmt/)
+csv files contain metrics collected from prometheus instance. Example of csv file - [here](https://github.com/patilsuraj767/ros-ocp-backend/tree/convert-to-golang/docs/examples/cost-mgmt%20report)
