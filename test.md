@@ -1,1 +1,0 @@
-Resource Optimization For Openshift
