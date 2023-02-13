@@ -1,7 +1,7 @@
 # Introduction
 The Red Hat Insights resource optimization for OpenShift service enables OpenShift users to monitor their cluster usage and to take action to optimize the usage based on service recommendation.
 
-![](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/images/ROS%20for%20Openshift%20Arch%20Diagram.jpg)
+![](https://github.com/RedHatInsights/ros-ocp-backend/blob/c3ee8d08df86fea61662e3f1a687114478efe477/docs/images/ROS%20for%20Openshift%20Arch%20Diagram.jpg)
 
 # Workflow
 1. Cost management operator runs promql queries and collects data from the Prometheus server. It creates a tar-archive from the query results
@@ -18,7 +18,7 @@ The Red Hat Insights resource optimization for OpenShift service enables OpenShi
 # Cost Management report/archive structure
 Cost management operator creates an archive with two types of files: 1st manifest.json and 2nd uuid.csv files.
 
-![](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/images/cost%20mgmt%20report.png)
+![](https://github.com/RedHatInsights/ros-ocp-backend/blob/c3ee8d08df86fea61662e3f1a687114478efe477/docs/images/cost%20mgmt%20report.png)
 
 Manifest.json files contain metadata like cluster_id, cr_status, start and end time etc. Full example of manifest.json can be found - [here](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/examples/cost-mgmt%20report/manifest.json)
 
