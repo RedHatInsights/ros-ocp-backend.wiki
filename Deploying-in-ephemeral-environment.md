@@ -4,7 +4,7 @@ Once you have installed bonfire cli tool and fetched the openshift login token u
 
 
 # Usage
-Note - Until ros-ocp-backend is onboarded to app-interface copy paste the custom bornfire configuration in `~/.config/bonfire/config.yaml` from the below section [custom bonfire config](#Custom-bonfire-config)
+_**Note - Until ros-ocp-backend is onboarded to app-interface copy paste the custom bornfire configuration in `~/.config/bonfire/config.yaml` from the below section [custom bonfire config](#Custom-bonfire-config)**_
 
 Use the below bonfire command to deploy ros-ocp-backend in EE.
 
