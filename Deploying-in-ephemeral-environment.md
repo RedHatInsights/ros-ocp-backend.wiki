@@ -35,7 +35,7 @@ If you want to use the custom images or custom parameters or want to use the loc
 apps:
 - name: ros-ocp-backend
   components:
-    - name: ros-ocp-backend
+    - name: ros-ocp-backend-test
       host: local
       repo: ~/redhat-projects/ros-ocp-backend/
       path: /clowdapp.yaml
