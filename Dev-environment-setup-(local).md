@@ -5,7 +5,7 @@ ros-ocp-backend is written in go 1.19. To download go run below commands below s
 
 ```bash
 # wget https://go.dev/dl/go1.19.5.linux-amd64.tar.gz
-# sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.20.linux-amd64.tar.gz
+# sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.19.5.linux-amd64.tar.gz
 # sudo echo "export PATH=$PATH:/usr/local/go/bin"  >> /etc/profile
 # source /etc/profile
 # go version
