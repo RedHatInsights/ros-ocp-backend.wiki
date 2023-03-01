@@ -40,7 +40,8 @@ Note - If you are unable to pull image from quay.io then try to login quay.io us
 ## Start ROS-OCP-Backend
 
 ```bash 
-# go run cmd/rosocp-consumer/main.go
+# go run rosocp.go db migrate
+# go run rosocp.go start processor
 ```
 
 ## Sending data to local ros-ocp-backend
@@ -70,6 +71,11 @@ ROS-OCP uses golangci-lint for code linting:
 
 ```bash
 # make lint
+```
+
+For running unit tests use below command
+```bash
+# make test
 ```
 
 # Submitting Patches
