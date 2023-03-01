@@ -40,8 +40,8 @@ Note - If you are unable to pull image from quay.io then try to login quay.io us
 ## Start ROS-OCP-Backend
 
 ```bash 
-# go run rosocp.go db migrate
-# go run rosocp.go start processor
+# make db-migrate
+# make run-processor
 ```
 
 ## Sending data to local ros-ocp-backend
