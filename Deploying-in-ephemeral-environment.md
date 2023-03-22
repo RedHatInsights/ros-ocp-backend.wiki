@@ -4,26 +4,27 @@ Once you have installed bonfire cli tool and fetched the openshift login token u
 
 
 # Usage
-_**Note - Until ros-ocp-backend is onboarded to app-interface copy paste the custom bornfire configuration in `~/.config/bonfire/config.yaml` from the below section [custom bonfire config](#Custom-bonfire-config)**_
 
 Use the below bonfire command to deploy ros-ocp-backend in EE.
 
 ```bash
-# bonfire deploy ros-ocp-backend
+# bonfire deploy ros -C ros-ocp-backend
 ```
-Running the above command will reserve namespace for you in the EE cluster and will deploy the ros-ocp-backend and dependent service(ingress, kafka, kruize, etc) in the reserved namespace.
+- -C flag is for specific component(s) that should processed.
+
+Running the above command will a reserve namespace for you in the EE cluster and will deploy the ros-ocp-backend and its dependent service(ingress, kafka, kruize, etc) in the reserved namespace.
 
 At the end of above command execution it will print the name of reserved namespace, this namespace is by default reserved for an hour but reservation can be extend using below command. 
 
 ```bash
-# bonfire namespace extend -d 2h <namespace name>
+# bonfire namespace extend -d 2h <NAMESPACE>
 ```
 - -d flag is for the duration.
 
 View all the deployed services
 
 ```bash
-# oc get pods -n <namespace name>
+# oc get pods -n <NAMESPACE>
 ```
 
 # Custom bonfire config 
@@ -45,4 +46,9 @@ apps:
         KRUIZE_IMAGE: quay.io/supatil/autotune_operator
         KRUIZE_IMAGE_TAG: test2
 
+```
+And use the below bonfire command to deploy the app in the EE which would be using the `.config` file for its configuration.
+
+```bash
+# bonfire deploy ros-ocp-backend
 ```
