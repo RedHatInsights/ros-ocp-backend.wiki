@@ -27,6 +27,24 @@ View all the deployed services
 # oc get pods -n <NAMESPACE>
 ```
 
+To upload CSV metrics file to the deployed instance use below command. 
+
+```bash
+# make archive-to-minio env=<env_name>
+```
+This will upload the sample file from this repo to the minio storage and will also push the message on hccm.ros.events kafka topic.
+If you want to upload the custom CSV file use file argument to pass the location of the custom file. 
+
+```bash
+# make archive-to-minio env=<env_name> file=</location/of/csvfile>
+```
+
+To get the recommendation for the upload archive and to check the output of recommendation API use below command. 
+
+```bash
+# make get-recommendations env=<env_name>
+```
+
 # Custom bonfire config 
 
 If you want to use the custom images or custom parameters or want to use the locally create/modified clowdapp.yaml file while deploying ros-ocp-backend then you need to modify `~/.config/bonfire/config.yaml` file as below
