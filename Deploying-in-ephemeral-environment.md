@@ -36,7 +36,7 @@ This will upload the sample file from this repo to the minio storage and will al
 If you want to upload the custom CSV file use file argument to pass the location of the custom file. 
 
 ```bash
-# make archive-to-minio env=<env_name> file=</location/of/csvfile>
+# make archive-to-minio env=<env_name> CSVfile=</location/of/csvfile>
 ```
 
 To get the recommendation for the upload archive and to check the output of recommendation API use below command. 
