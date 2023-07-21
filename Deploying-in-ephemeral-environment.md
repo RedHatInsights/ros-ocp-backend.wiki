@@ -8,7 +8,7 @@ Once you have installed bonfire cli tool and fetched the openshift login token u
 Use the below bonfire command to deploy ros-ocp-backend in EE.
 
 ```bash
-# bonfire deploy ros -C ros-ocp-backend
+# bonfire deploy ros -C kruize -C ros-ocp-backend
 ```
 - -C flag is for specific component(s) that should processed.
 
