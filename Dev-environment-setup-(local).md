@@ -64,6 +64,13 @@ Instead of using `make upload-msg-to-rosocp` one can send a custom json message 
 ```bash
 # docker-compose exec kafka kafka-console-producer --topic platform.upload.rosocp  --broker-list localhost:29092
 ```
+## Get recommendations
+To get recommendations after sending data to local ros-ocp-backend use below command.
+
+```bash
+make get-recommendations start_date=<YYYY-MM-DD>
+```
+else default ``start_date = 1970-01-01`` Epoch date used in UNIX and POSIX systems
 
 # Testing and Linting
 
