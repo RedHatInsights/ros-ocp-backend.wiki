@@ -56,13 +56,20 @@ apps:
   components:
     - name: ros-ocp-backend-test
       host: local
-      repo: ~/redhat-projects/ros-ocp-backend/
+      repo: ~/redhat-projects/ros-ocp-backend
       path: /clowdapp.yaml
       parameters:
-        IMAGE_TAG: test
-        IMAGE: quay.io/supatil/ros-ocp-backend
-        KRUIZE_IMAGE: quay.io/supatil/autotune_operator
-        KRUIZE_IMAGE_TAG: test2
+        RBAC_ENABLE: 'False'
+        IMAGE_TAG: 5458e0b
+        IMAGE: quay.io/cloudservices/ros-ocp-backend
+    - name: kruize-test
+      host: local
+      repo: ~/redhat-projects/ros-ocp-backend
+      path: /kruize-clowdapp.yaml
+      parameters:
+        KRUIZE_IMAGE: quay.io/cloudservices/autotune
+        KRUIZE_IMAGE_TAG: 6c23945
+        KRUIZE_LOGGING_LEVEL: debug
 
 ```
 And use the below bonfire command to deploy the app in the EE which would be using the `.config` file for its configuration.
