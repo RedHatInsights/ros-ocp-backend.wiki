@@ -10,8 +10,7 @@ The Red Hat Insights resource optimization for OpenShift service enables OpenShi
 4. Koku listener (cost-management) application reads the messages from announce topic, downloads the report from s3 bucket and extracts the metric files from the report.
 5. Once the data/metrics needed by ros-ocp is extracted from the archive, koku uploads it to another s3 bucket and sends the request metadata and s3 url of metrics file to `hccm.ros.events` kafka topic.
 6. ROS-OCP processor consumes messages from `hccm.ros.events` kafka topic and downloads the files from the s3 url mentioned in the message. 
-7. ROS-OCP processor parse the downloaded file and aggregates the metrics needed by Kruize application. ros-ocp processor do `POST /createExperiment` to create the experiment in kruize for a particular workload and then does the `POST /updateResults` to forward workload metrics to Kruize service to generate the recommendation for pods request and limits. At the end ros-ocp processor sends the list of created experiment names over the new kafka topic i.e. `rosocp.kruize.experiments`
-8. ROS-OCP recommender consumes messages from `rosocp.kruize.experiments` kafka topic and hit the kruize's `/listRecommendations` API and saves received recommendation into ros-ocp DB.
+7. ROS-OCP processor parse the downloaded file and aggregates the metrics needed by Kruize application. ros-ocp processor do `POST /createExperiment` to create the experiment in kruize for a particular workload and then does the `POST /updateResults` to forward workload metrics to Kruize service. Once all the metrics are forwarded for a particular experiment we hit `POST /updateRecommendation` API to generate the recommendation for that particular experiment. This is done in the loop over all the experiments(k8s deployments).
 9. ros-ocp-backend also contains an API server which serves the incoming requests from users.
 
 
@@ -20,6 +19,6 @@ Cost management operator creates an archive with two types of files: 1st manifes
 
 ![](https://github.com/RedHatInsights/ros-ocp-backend/blob/c3ee8d08df86fea61662e3f1a687114478efe477/docs/images/cost%20mgmt%20report.png)
 
-Manifest.json files contain metadata like cluster_id, cr_status, start and end time etc. Full example of manifest.json can be found - [here](https://github.com/patilsuraj767/ros-ocp-backend/blob/convert-to-golang/docs/examples/cost-mgmt%20report/manifest.json)
+Manifest.json files contain metadata like cluster_id, cr_status, start and end time etc. Full example of manifest.json can be found - [here](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/examples/cost-mgmt%20report/manifest.json)
 
-csv files contain metrics collected from prometheus instance. Example of csv file - [here](https://github.com/patilsuraj767/ros-ocp-backend/tree/convert-to-golang/docs/examples/cost-mgmt%20report)
+csv files contain metrics collected from prometheus instance. Example of csv file can be found in [cost-mgmt.tar.gz](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/examples/cost-mgmt%20report/cost-mgmt.tar.gz)
