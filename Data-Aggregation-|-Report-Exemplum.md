@@ -95,8 +95,58 @@ s := df.Rapply(func(s series.Series) series.Series {
 
 
 
+## Stage 5 - Filter valid k8s object types
+Currently we only supports kubernetes objects like Daemonset, Deployment, Deploymentconfig, Replicaset, Replicationcontroller and Statefulset. We do not support other object like Jobs.
+So in this steps we remove the unsupported object like Jobs from the CSV/Dataframe. 
 
-## Stage 5 - Grouping
+```
+func filter_valid_k8s_object_types(df dataframe.DataFrame) dataframe.DataFrame {
+	return df.Filter(
+		dataframe.F{
+			Colname:    "k8s_object_type",
+			Comparator: series.In,
+			Comparando: []string{
+				w.Daemonset.String(),
+				w.Deployment.String(),
+				w.Deploymentconfig.String(),
+				w.Replicaset.String(),
+				w.Replicationcontroller.String(),
+				w.Statefulset.String(),
+			}},
+	)
+}
+```
+
+
+## Stage 6 - Filter valid csv records
+
+It might happen operator generates CSV file where in for some container usage metrics is not present(blank) we need to drop such rows from CSV/dataframe. 
+
+```
+func filter_valid_csv_records(main_df dataframe.DataFrame) (dataframe.DataFrame, int) {
+	df := main_df.FilterAggregation(
+		dataframe.And,
+		dataframe.F{Colname: "memory_rss_usage_container_sum", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_rss_usage_container_max", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_rss_usage_container_min", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_rss_usage_container_avg", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_usage_container_sum", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_usage_container_max", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_usage_container_min", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "memory_usage_container_avg", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "cpu_usage_container_sum", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "cpu_usage_container_max", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "cpu_usage_container_min", Comparator: series.GreaterEq, Comparando: 0},
+		dataframe.F{Colname: "cpu_usage_container_avg", Comparator: series.GreaterEq, Comparando: 0},
+	)
+
+	no_of_dropped_records := main_df.Nrow() - df.Nrow()
+
+	return df, no_of_dropped_records
+}
+```
+
+## Stage 7 - Grouping
 
 We group the rows based on containers so that if any deployment have multiple replicas of pods we can aggregate there metrics of containers inside them. 
 
@@ -136,7 +186,7 @@ Group 2
 Group N
 
 
-## Stage 6 - Data Aggregation 
+## Stage 8 - Data Aggregation 
 
 
 ```
