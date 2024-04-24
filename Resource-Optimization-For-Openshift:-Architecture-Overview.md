@@ -1,7 +1,7 @@
 # Introduction
 The Red Hat Insights resource optimization for OpenShift service enables OpenShift users to monitor their cluster usage and to take action to optimize the usage based on service recommendation.
 
-![](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/images/ROS%20for%20Openshift%20Arch%20Diagram.jpg)
+![ROS for Openshift Arch Diagram](https://github.com/RedHatInsights/ros-ocp-backend/assets/31805557/5d8dce59-750b-4294-bd0c-e2ceb70d2586)
 
 # Workflow
 1. Cost management operator runs promql queries and collects container metrics data from the Prometheus server. It creates a tar-archive from the query results
@@ -10,7 +10,8 @@ The Red Hat Insights resource optimization for OpenShift service enables OpenShi
 4. Koku listener (cost-management) application reads the messages from announce topic, downloads the report from s3 bucket and extracts the metric files from the report.
 5. Once the data/metrics needed by ros-ocp is extracted from the archive, koku uploads it to another s3 bucket and sends the request metadata and s3 url of metrics file to `hccm.ros.events` kafka topic.
 6. ROS-OCP processor consumes messages from `hccm.ros.events` kafka topic and downloads the files from the s3 url mentioned in the message. 
-7. ROS-OCP processor parse the downloaded file and aggregates the metrics needed by Kruize application. ros-ocp processor do `POST /createExperiment` to create the experiment in kruize for a particular workload and then does the `POST /updateResults` to forward workload metrics to Kruize service. Once all the metrics are forwarded for a particular experiment we hit `POST /updateRecommendation` API to generate the recommendation for that particular experiment. This is done in the loop over all the experiments(k8s deployments).
+7. ROS-OCP processor parse the downloaded file and aggregates the metrics needed by Kruize application. ros-ocp processor do `POST /createExperiment` to create the experiment in kruize for a particular workload and then does the `POST /updateResults` to forward workload metrics to Kruize service. At the end processor push message to a kafka topic `rosocp.kruize.recommendations` which contains `experiment_name` and the `max_end_timestamp`. 
+8. Recommendation-poller service pull these messages from `rosocp.kruize.recommendations` topic and hit `POST /updateRecommendation` API to generate the recommendation for that particular experiment. This is done in the loop over all the experiments(k8s deployments).
 9. ros-ocp-backend also contains an API server which serves the incoming requests from users.
 
 
