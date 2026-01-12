@@ -1,15 +1,15 @@
 # Installation
 
 ## Download and install Go
-ros-ocp-backend is written in go 1.24. To download go run below commands below steps. 
+ros-ocp-backend is written in go 1.24.6. To download go run below commands below steps. 
 
 **Note that** the version mentioned may be outdated. The project is currently using a later version. To confirm the current Go version, please check the go.mod file from the project (Refer - https://github.com/RedHatInsights/ros-ocp-backend/blob/main/go.mod).
 
 
 
 ```bash
-# wget https://go.dev/dl/go1.24.0.linux-amd64.tar.gz
-# sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.24.0.linux-amd64.tar.gz
+# wget https://go.dev/dl/go1.24.6.linux-amd64.tar.gz
+# sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.24.6.linux-amd64.tar.gz
 # sudo echo "export PATH=$PATH:/usr/local/go/bin"  >> /etc/profile
 # source /etc/profile
 # go version
