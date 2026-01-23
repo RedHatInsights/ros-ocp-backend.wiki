@@ -14,6 +14,12 @@ The Red Hat Insights resource optimization for OpenShift service enables OpenShi
 8. Recommendation-poller service pull these messages from `rosocp.kruize.recommendations` topic and hit `POST /updateRecommendation` API to generate the recommendation for that particular experiment. This is done in the loop over all the experiments(k8s deployments).
 9. ros-ocp-backend also contains an API server which serves the incoming requests from users.
 
+### Feature Flags
+`rosocp.namespace_enabled` flag - ROS-OCP namespace-level functionality is controlled by Unleash feature flags for gradual migration.
+  * Uses `org_id` for controlled rollout
+  * To access unleash stage/prod UI, one needs to add a role to their username - [example](https://gitlab.cee.redhat.com/service/app-interface/-/blob/9bd6a79dbce71098744ee72e6540c6b1a9a335d4/data/teams/insights/users/rochandr.yml#L29-30)
+  * Stage UI - https://insights-stage.unleash.devshift.net/
+  * Prod UI - https://insights.unleash.devshift.net/
 
 # Cost Management report/archive structure
 Cost management operator creates an archive with two types of files: 1st manifest.json and 2nd uuid.csv files.
