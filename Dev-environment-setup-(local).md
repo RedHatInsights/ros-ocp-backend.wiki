@@ -57,17 +57,17 @@ Note - If you are unable to pull image from quay.io then try to login quay.io us
 
 Watch the kafka consumer for a message to arrive
 ```bash
-# docker-compose exec kafka kafka-console-consumer --topic=platform.upload.rosocp --bootstrap-server=localhost:29092
+# docker-compose exec kafka kafka-console-consumer --topic=hccm.ros.events --bootstrap-server=localhost:29092
 ```
 You will see something like this in the consumer terminal.
 ```
 {"request_id": "uuid1234", "b64_identity": "test", "metadata": {"account": "123", "org_id": "345", "source_id": "111", "cluster_id": "222"}, "files": ["http://s3.amazonaws.com/bucket_name/rosocp/ros-usage.csv"]}
 ```
 
-Instead of using `make upload-msg-to-rosocp` one can send a custom json message to `platform.upload.rosocp` with the help of kafka-console-producer using the below command.
+Instead of using `make upload-msg-to-rosocp` one can send a custom json message to `hccm.ros.events` with the help of kafka-console-producer using the below command.
 
 ```bash
-# docker-compose exec kafka kafka-console-producer --topic platform.upload.rosocp  --broker-list localhost:29092
+# docker-compose exec kafka kafka-console-producer --topic hccm.ros.events  --broker-list localhost:29092
 ```
 ## Get recommendations
 To get recommendations after sending data to local ros-ocp-backend use below command.
