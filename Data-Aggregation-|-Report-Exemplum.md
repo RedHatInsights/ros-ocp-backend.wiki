@@ -1,4 +1,6 @@
-**This documentation describes data flow stages and how data is aggregated in ROS-OCP**
+**This documentation describes data flow stages and how container metrics are aggregated in ROS-OCP.**
+
+For namespace (project-level) aggregation, see [Namespace Data Aggregation](Namespace-Data-Aggregation-%7C-Report-Exemplum).
 
 ## Stage 1 - Raw metrics
 

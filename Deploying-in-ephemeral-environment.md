@@ -1,7 +1,6 @@
-Before deploying ros-ocp-backend to ephemeral environment make sure you check [Getting Started with Ephemeral Environments (EE)](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/getting-started-with-ees.html) document to get access to the ephemeral openshift cluster and also go through [Installing and using bonfire](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/bonfire.html) document. 
+Before deploying ros-ocp-backend to ephemeral environment make sure you check [Getting Started with Ephemeral Environments (EE)](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/getting-started-with-ees.html) document to get access to the ephemeral openshift cluster and also go through [Installing and using bonfire](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/bonfire.html) document.
 
-Once you have installed bonfire cli tool and fetched the openshift login token using [Installing and using bonfire](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/bonfire.html) document you can follow along with this document. 
-
+Once you have installed bonfire cli tool and fetched the openshift login token using [Installing and using bonfire](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/bonfire.html) document you can follow along with this document.
 
 # Usage
 
@@ -10,44 +9,70 @@ Use the below bonfire command to deploy ros-ocp-backend in EE.
 ```bash
 # bonfire deploy ros -C kruize -C ros-ocp-backend
 ```
-- -C flag is for specific component(s) that should processed.
 
-Running the above command will a reserve namespace for you in the EE cluster and will deploy the ros-ocp-backend and its dependent service(ingress, kafka, kruize, etc) in the reserved namespace.
+- `-C` flag is for specific component(s) that should be processed.
 
-At the end of above command execution it will print the name of reserved namespace, this namespace is by default reserved for an hour but reservation can be extend using below command. 
+Running the above command will reserve a namespace for you in the EE cluster and will deploy ros-ocp-backend and its dependent services (ingress, kafka, kruize, etc.) in the reserved namespace.
+
+At the end of above command execution it will print the name of reserved namespace. This namespace is by default reserved for an hour but reservation can be extended using:
 
 ```bash
 # bonfire namespace extend -d 2h <NAMESPACE>
 ```
-- -d flag is for the duration.
 
-View all the deployed services
+- `-d` flag is for the duration.
+
+View all the deployed services:
 
 ```bash
 # oc get pods -n <NAMESPACE>
 ```
 
-To upload CSV metrics file to the deployed instance use below command. 
+## Upload container metrics
+
+To upload a container CSV metrics file to the deployed instance:
 
 ```bash
 # make archive-to-minio env=<env_name>
 ```
-This will upload the sample file from this repo to the minio storage and will also push the message on hccm.ros.events kafka topic.
-If you want to upload the custom CSV file use file argument to pass the location of the custom file. 
+
+This uploads the default sample file (`scripts/samples/ros-ocp-usage.csv`) to minio and pushes a message on `hccm.ros.events`.
+
+For a custom CSV file:
 
 ```bash
 # make archive-to-minio env=<env_name> CSVfile=</location/of/csvfile>
 ```
 
-To get the recommendation for the upload archive and to check the output of recommendation API use below command. 
+## Upload namespace metrics
+
+Use a namespace CSV file whose filename contains `namespace` (e.g. `scripts/samples/ros_ocp_namespace.csv`):
 
 ```bash
-# make get-recommendations env=<env_name>
+# make archive-to-minio env=<env_name> CSVfile=./scripts/samples/ros_ocp_namespace.csv
 ```
 
-# Custom bonfire config 
+Namespace processing requires the `rosocp.namespace_enabled` Unleash flag for your test org in stage/ephemeral, or set `DISABLE_NAMESPACE_RECOMMENDATION: 'False'` in bonfire parameters.
 
-If you want to use the custom images or custom parameters or want to use the locally create/modified clowdapp.yaml file while deploying ros-ocp-backend then you need to modify `~/.config/bonfire/config.yaml` file as below
+## Get recommendations
+
+Container recommendations:
+
+```bash
+# make get-recommendations env=<env_name> start_date=<YYYY-MM-DD>
+```
+
+Namespace recommendations:
+
+```bash
+# make get-ns-recommendations env=<env_name> start_date=<YYYY-MM-DD>
+```
+
+See [API Reference](API-Reference) for query parameters and response formats.
+
+# Custom bonfire config
+
+If you want to use custom images, custom parameters, or a locally modified `clowdapp.yaml` while deploying ros-ocp-backend, modify `~/.config/bonfire/config.yaml` as below:
 
 ```
 # Bonfire deployment configuration
@@ -60,6 +85,7 @@ apps:
       path: /clowdapp.yaml
       parameters:
         RBAC_ENABLE: 'False'
+        DISABLE_NAMESPACE_RECOMMENDATION: 'False'
         IMAGE_TAG: 5458e0b
         IMAGE: quay.io/cloudservices/ros-ocp-backend
     - name: kruize-test
@@ -70,9 +96,9 @@ apps:
         KRUIZE_IMAGE: quay.io/cloudservices/autotune
         KRUIZE_IMAGE_TAG: 6c23945
         KRUIZE_LOGGING_LEVEL: debug
-
 ```
-And use the below bonfire command to deploy the app in the EE which would be using the `.config` file for its configuration.
+
+Deploy using the config file:
 
 ```bash
 # bonfire deploy ros-ocp-backend
