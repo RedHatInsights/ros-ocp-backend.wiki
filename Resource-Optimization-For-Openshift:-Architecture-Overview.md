@@ -24,17 +24,21 @@ ROS-OCP supports two recommendation scopes:
 
 # Feature Flags and Configuration
 
+Deployment defaults live in [`clowdapp.yaml`](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/clowdapp.yaml). Values can be overridden per environment (ephemeral via bonfire; stage/prod via the Insights platform deployment configuration) without code changes. See [Deployment configuration](Deployment-configuration) for the full parameter reference and override workflow.
+
 ## Unleash feature flag
 `rosocp.namespace_enabled` — controls whether namespace CSV files are processed and namespace APIs return data.
 * Uses `org_id` for controlled rollout.
-* To access unleash stage/prod UI, one needs to add a role to their username — [example](https://gitlab.cee.redhat.com/service/app-interface/-/blob/9bd6a79dbce71098744ee72e6540c6b1a9a335d4/data/teams/insights/users/rochandr.yml#L29-30)
 * Stage UI — https://insights-stage.unleash.devshift.net/
 * Prod UI — https://insights.unleash.devshift.net/
 
-For local development, Unleash Edge runs via `docker-compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
+Access to stage/prod Unleash UI requires appropriate internal roles. For local development, Unleash Edge runs via `docker-compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
 
-## Deployment parameter
-`DISABLE_NAMESPACE_RECOMMENDATION` — when set to `true` in `clowdapp.yaml`, the recommendation poller skips namespace experiment processing even if metrics were ingested. Defined as a bonfire/clowder parameter in the main repo.
+## Deployment parameters (summary)
+* `DISABLE_NAMESPACE_RECOMMENDATION` — when `true`, the recommendation poller skips namespace experiment processing even if metrics were ingested.
+* `UPDATE_KRUIZE_PERF_PROFILE` — when `true`, the processor may update Kruize's performance profile to the expected version on startup.
+
+Both are overridden per environment alongside other clowdapp parameters. Details: [Deployment configuration](Deployment-configuration).
 
 # Cost Management report/archive structure
 Cost management operator creates an archive with two types of files: manifest.json and uuid.csv files.
@@ -63,6 +67,7 @@ Full parameter and response documentation: [API Reference](API-Reference) and th
 * [Namespace Data Aggregation](Namespace-Data-Aggregation-%7C-Report-Exemplum)
 * [Database Schema](Database-Schema)
 * [API Reference](API-Reference)
+* [Deployment configuration](Deployment-configuration)
 * [Dev environment setup (local)](Dev-environment-setup-(local))
 * [Deploying in ephemeral environment](Deploying-in-ephemeral-environment)
 * [Kruize API Schema](https://github.com/kruize/autotune/blob/mvp_demo/design/MonitoringModeAPI.md)

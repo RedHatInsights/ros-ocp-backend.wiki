@@ -51,6 +51,7 @@ For the full data-flow walkthrough, see [Architecture Overview](Resource-Optimiz
 * [OpenAPI spec](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/openapi.json) (in main repo)
 
 ### Developing and deploying
+* [Deployment configuration](Deployment-configuration)
 * [Dev environment setup (local)](Dev-environment-setup-(local))
 * [Deploying in ephemeral environment](Deploying-in-ephemeral-environment)
 

@@ -2,6 +2,8 @@ Before deploying ros-ocp-backend to ephemeral environment make sure you check [G
 
 Once you have installed bonfire cli tool and fetched the openshift login token using [Installing and using bonfire](https://consoledot.pages.redhat.com/docs/dev/creating-a-new-app/using-ee/bonfire.html) document you can follow along with this document.
 
+For how `clowdapp.yaml` parameters are defined and overridden (ephemeral, stage, and production), see [Deployment configuration](Deployment-configuration).
+
 # Usage
 
 Use the below bonfire command to deploy ros-ocp-backend in EE.
@@ -72,6 +74,8 @@ See [API Reference](API-Reference) for query parameters and response formats.
 
 # Custom bonfire config
 
+Bonfire is one way to override `clowdapp.yaml` defaults for ephemeral deployments. See [Deployment configuration](Deployment-configuration) for other commonly overridden parameters (for example `UPDATE_KRUIZE_PERF_PROFILE`).
+
 If you want to use custom images, custom parameters, or a locally modified `clowdapp.yaml` while deploying ros-ocp-backend, modify `~/.config/bonfire/config.yaml` as below:
 
 ```
@@ -86,6 +90,7 @@ apps:
       parameters:
         RBAC_ENABLE: 'False'
         DISABLE_NAMESPACE_RECOMMENDATION: 'False'
+        UPDATE_KRUIZE_PERF_PROFILE: 'true'
         IMAGE_TAG: 5458e0b
         IMAGE: quay.io/cloudservices/ros-ocp-backend
     - name: kruize-test
