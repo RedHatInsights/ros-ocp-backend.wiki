@@ -30,7 +30,7 @@ The backend runs as several processes (see `clowdapp.yaml` in the main repo):
 |-----------|------|
 | **Processor** | Ingests metrics, creates Kruize experiments, publishes to `rosocp.kruize.recommendations` |
 | **Recommendation poller** | Fetches recommendations from Kruize and writes to the database |
-| **API server** | List/detail endpoints, filtering, sorting, JSON and CSV export (container) |
+| **API server** | List/detail endpoints, filtering, sorting, JSON and CSV export |
 | **Housekeeper** | Sources cleanup and workload-metrics partition maintenance |
 
 ![Architecture overview](https://github.com/RedHatInsights/ros-ocp-backend/assets/31805557/5d8dce59-750b-4294-bd0c-e2ceb70d2586)
