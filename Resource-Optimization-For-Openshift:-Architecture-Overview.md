@@ -7,6 +7,8 @@ ROS-OCP supports two recommendation scopes:
 
 ![ROS for Openshift Arch Diagram](https://github.com/RedHatInsights/ros-ocp-backend/assets/31805557/5d8dce59-750b-4294-bd0c-e2ceb70d2586)
 
+> **Note:** The diagram above shows the main metrics ingest and recommendation path. It does not depict Housekeeper / Sources cleanup (`platform.sources.event-stream`), which runs as a separate background path (see [Housekeeper](#housekeeper) below).
+
 # Workflow
 1. Cost management operator runs promql queries and collects **container and namespace** metrics data from the Prometheus server. It creates a tar-archive from the query results.
 2. Operator uploads created tar-archive to the console.redhat.com with header set to `hccm`.
@@ -18,9 +20,49 @@ ROS-OCP supports two recommendation scopes:
    * **Container path:** `POST /createExperiment` + `POST /updateResults` for each container workload experiment (`experiment_type: container`).
    * **Namespace path:** `POST /createExperiment` + `POST /updateResults` for each namespace experiment (`experiment_type: namespace`).
    At the end the processor publishes a message to `rosocp.kruize.recommendations` containing `experiment_name`, `workload_id`, `max_end_timestamp`, and `experiment_type`.
-8. **Recommendation-poller** service pulls messages from `rosocp.kruize.recommendations` and calls `POST /updateRecommendation` on Kruize to generate recommendations. It handles both container and namespace experiment types and persists results to `recommendation_sets` or `namespace_recommendation_sets` respectively. The poller also pre-computes sortable columns (`cpu_request_current`, `memory_request_current`, and per-term variation percentage columns) at insert time.
+8. **Recommendation-poller** service pulls messages from `rosocp.kruize.recommendations` and calls `POST /updateRecommendation` on Kruize to generate recommendations. It handles both container and namespace experiment types and persists results to `recommendation_sets` or `namespace_recommendation_sets` (see [How recommendation sets are populated](#how-recommendation-sets-are-populated)).
 9. **API server** serves recommendation list and detail endpoints to users (see [API Reference](API-Reference)).
-10. **Housekeeper** service runs background maintenance: Sources integration cleanup and workload-metrics partition management.
+10. **Housekeeper** runs outside the ingest path above: Sources cleanup on `platform.sources.event-stream`, and scheduled workload-metrics partition deletion (see [Housekeeper](#housekeeper)).
+
+# How recommendation sets are populated
+
+The recommendation-poller consumes `rosocp.kruize.recommendations` and writes current + historical recommendation rows.
+
+1. Skip if the workload no longer exists (for example after Housekeeper deleted the cluster).
+2. Decide **New** vs **Update**:
+   * **New** — no current recommendation row for that workload (container) / workload (namespace).
+   * **Update** — a current row exists and either the monitoring window advanced by at least `RECOMMENDATION_POLL_INTERVAL_HOURS` (default **24**), or the first-of-month re-recommend rule applies.
+3. Call Kruize `POST /updateRecommendation`, then for each valid recommendation:
+   * Upsert the **current** row (`recommendation_sets` unique on `(workload_id, container_name)`; `namespace_recommendation_sets` unique on `workload_id`).
+   * Insert a matching **historical** row keyed by monitoring end time.
+4. At write time the poller also fills sortable columns: `cpu_request_current`, `memory_request_current`, and the twelve `*_variation_*_pct` columns.
+
+See [Database Schema](Database-Schema) for table shapes.
+
+# Housekeeper
+
+Housekeeper is a separate process (`./rosocp start housekeeper …`) with two mutually exclusive modes defined in [`clowdapp.yaml`](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/clowdapp.yaml):
+
+| Mode | Deployment | Command | Purpose |
+|------|------------|---------|---------|
+| Sources listener | `housekeeper` deployment | `start housekeeper --sources` | Clean up when a Cost Management application is destroyed in Sources |
+| Partition cleaner | CronJob `delete-rosocp-partitions` | `start housekeeper --partitions` | Drop old `workload_metrics` partitions |
+
+## Sources cleanup (`platform.sources.event-stream`)
+
+The Sources listener consumes Kafka topic **`platform.sources.event-stream`** (config: `SOURCES_EVENT_TOPIC`).
+
+When a message has header `event_type=Application.destroy` and the payload’s `application_type_id` matches the Cost Management application:
+
+1. Look up `clusters` by `source_id`.
+2. For each workload on that cluster, delete the Kruize experiment.
+3. Delete the cluster row. Related workloads, metrics, and recommendation rows cascade via foreign keys.
+
+This path is independent of `hccm.ros.events` / `rosocp.kruize.recommendations`.
+
+## Partition cleanup
+
+The partition job calls `drop_ros_partition(…)` using `DATA_RETENTION_PERIOD` (default **15** days). Schedule is `PARTITION_DELETE_INTERVAL` in clowdapp. Details: [Deployment configuration](Deployment-configuration).
 
 # Feature Flags and Configuration
 
@@ -32,10 +74,10 @@ Deployment defaults live in [`clowdapp.yaml`](https://github.com/RedHatInsights/
 * Stage UI — https://insights-stage.unleash.devshift.net/
 * Prod UI — https://insights.unleash.devshift.net/
 
-Access to stage/prod Unleash UI requires appropriate internal roles. For local development, Unleash Edge runs via `docker-compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
+Access to stage/prod Unleash UI requires appropriate internal roles. For local development, Unleash Edge runs via `docker compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
 
 ## Deployment parameters (summary)
-* `DISABLE_NAMESPACE_RECOMMENDATION` — when `true`, the recommendation poller skips namespace experiment processing even if metrics were ingested.
+* `DISABLE_NAMESPACE_RECOMMENDATION` — when `true`, disables namespace experiment processing at the deployment level (hard kill switch). This is **not** a substitute for Unleash: leave it `false` (the default) and enable `rosocp.namespace_enabled` for the org when testing namespace recommendations.
 * `UPDATE_KRUIZE_PERF_PROFILE` — when `true`, the processor may update Kruize's performance profile to the expected version on startup.
 
 Both are overridden per environment alongside other clowdapp parameters. Details: [Deployment configuration](Deployment-configuration).

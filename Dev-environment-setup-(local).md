@@ -35,14 +35,16 @@ Install librdkafka and librdkafka-devel packages
 
 ## Run dependent services
 
-ros-ocp-backend depends on services like Kafka, Ingress, Kruize, PostgreSQL, and Unleash Edge. Start them via docker-compose before running backend services.
+ros-ocp-backend depends on services like Kafka, Ingress, Kruize, PostgreSQL, and Unleash Edge. Start them with Docker Compose V2 (`docker compose`) before running backend services.
 
 ```bash
 # cd scripts
-# docker-compose up
+# docker compose up
 ```
 
-Note — If you are unable to pull images from quay.io, try `docker login quay.io` and run `docker-compose up` again.
+Note — If you are unable to pull images from quay.io, try `docker login quay.io` and run `docker compose up` again.
+
+Make targets such as `upload-msg-to-rosocp` already invoke `docker compose` (not the deprecated `docker-compose` CLI).
 
 ## Start ROS-OCP-Backend services
 
@@ -55,11 +57,17 @@ Run database migrations first, then start the services needed for your workflow:
 # make run-processor              # consumes hccm.ros.events, forwards metrics to Kruize
 # make run-recommendation-poller  # consumes rosocp.kruize.recommendations, saves recommendations
 # make run-api-server             # serves recommendation APIs on port 8000
+
+# Optional — Housekeeper (no Make targets; run directly):
+# go run rosocp.go start housekeeper --sources      # listens on platform.sources.event-stream
+# go run rosocp.go start housekeeper --partitions   # one-shot partition cleanup
 ```
+
+See [Architecture Overview — Housekeeper](Resource-Optimization-For-Openshift:-Architecture-Overview#housekeeper) for what each mode does.
 
 ## Unleash (namespace feature flag)
 
-Local docker-compose includes Unleash Edge on port 3063. Bootstrap config is at `.unleash/bootstrap.json` in the main repo. The `rosocp.namespace_enabled` flag is enabled for org_id `3340851` by default (matching Makefile test identity).
+Local `docker compose` includes Unleash Edge on port 3063. Bootstrap config is at `.unleash/bootstrap.json` in the main repo. The `rosocp.namespace_enabled` flag is enabled for org_id `3340851` by default (matching Makefile test identity).
 
 Verify flags:
 
@@ -67,7 +75,7 @@ Verify flags:
 # make get_unleash_features
 ```
 
-To test namespace processing, ensure your test Kafka message uses an org_id enabled in the bootstrap config, or update `.unleash/bootstrap.json` accordingly.
+To test namespace processing, ensure your test Kafka message uses an org_id enabled in the bootstrap config, or update `.unleash/bootstrap.json` accordingly. Keep `DISABLE_NAMESPACE_RECOMMENDATION` unset/`false`; enabling Unleash for the org is what turns namespace processing on.
 
 ## Sending container data
 
@@ -78,7 +86,7 @@ To test namespace processing, ensure your test Kafka message uses an org_id enab
 Watch the kafka consumer for a message to arrive:
 
 ```bash
-# docker-compose exec kafka kafka-console-consumer --topic=hccm.ros.events --bootstrap-server=localhost:29092
+# docker compose -f scripts/docker-compose.yml exec kafka kafka-console-consumer --topic=hccm.ros.events --bootstrap-server=localhost:29092
 ```
 
 Example message:
@@ -98,7 +106,7 @@ This publishes a Kafka message referencing `scripts/samples/ros_ocp_namespace.cs
 Alternatively, send a custom JSON message via kafka-console-producer:
 
 ```bash
-# docker-compose exec kafka kafka-console-producer --topic hccm.ros.events  --broker-list localhost:29092
+# docker compose -f scripts/docker-compose.yml exec kafka kafka-console-producer --topic hccm.ros.events  --broker-list localhost:29092
 ```
 
 ## Get recommendations

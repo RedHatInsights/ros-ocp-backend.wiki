@@ -23,6 +23,7 @@ erDiagram
     clusters {
         bigint id
         bigint tenant_id
+        string source_id
         string cluster_uuid
         string cluster_alias
     }
@@ -76,7 +77,7 @@ Key constraints (see table reference below): `rh_accounts.org_id` and `clusters.
 | Table | Purpose | Key constraints |
 |-------|---------|-----------------|
 | `rh_accounts` | Insights org/account mapping | `org_id` unique |
-| `clusters` | OpenShift cluster registered for an org | `cluster_uuid` unique; FK → `rh_accounts` |
+| `clusters` | OpenShift cluster registered for an org | `cluster_uuid` unique; `source_id` links to Cost Management / Sources (used by Housekeeper cleanup); FK → `rh_accounts` |
 | `workloads` | Kruize experiment per container workload or namespace | unique `(org_id, cluster_id, experiment_name)`; `workload_type` includes `namespace` |
 | `workload_metrics` | Time-series usage metrics | partitioned by `org_id`, then by `interval_end` month; `metric_type`: `container` \| `namespace` |
 
@@ -142,6 +143,10 @@ Variation percentages represent **percent change relative to the current request
 * `recommendation_sets` / `namespace_recommendation_sets` — one current recommendation per container (per workload+container) or per namespace workload.
 * `historical_recommendation_sets` / `historical_namespace_recommendation_sets` — append-only history keyed by monitoring end time.
 
+How rows are written (New vs Update, upsert keys, sortable columns): [Architecture Overview — How recommendation sets are populated](Resource-Optimization-For-Openshift:-Architecture-Overview#how-recommendation-sets-are-populated).
+
 ## Maintainer appendix: dbdiagram.io
 
-For a visual editor with full column detail, paste the [`db-schema`](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/database/db-schema) file from the main repo into https://dbdiagram.io/d. The in-repo [`Database-Schema.md`](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/database/Database-Schema.md) mirrors this page.
+For a visual editor with full column detail, paste the [`db-schema`](https://github.com/RedHatInsights/ros-ocp-backend/blob/main/docs/database/db-schema) file from the main repo into https://dbdiagram.io/d.
+
+> Prefer this wiki page (Mermaid + tables) as the source of truth. The checked-in `docs/database/db-schema.png` is outdated (pre-namespace / pre-sortable columns); regenerate from `db-schema` via dbdiagram.io if you need a PNG.

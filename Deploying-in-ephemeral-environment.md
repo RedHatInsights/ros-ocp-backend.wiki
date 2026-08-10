@@ -54,7 +54,7 @@ Use a namespace CSV file whose filename contains `namespace` (e.g. `scripts/samp
 # make archive-to-minio env=<env_name> CSVfile=./scripts/samples/ros_ocp_namespace.csv
 ```
 
-Namespace processing requires the `rosocp.namespace_enabled` Unleash flag for your test org in stage/ephemeral, or set `DISABLE_NAMESPACE_RECOMMENDATION: 'False'` in bonfire parameters.
+Namespace processing requires the `rosocp.namespace_enabled` Unleash flag for your test org. Leave `DISABLE_NAMESPACE_RECOMMENDATION` at `'False'` (the default); that parameter is a hard kill switch, not an alternative to Unleash.
 
 ## Get recommendations
 

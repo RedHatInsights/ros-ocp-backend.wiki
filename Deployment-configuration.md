@@ -24,7 +24,7 @@ These parameters appear in `clowdapp.yaml` and are frequently tuned per environm
 
 | Parameter | Default | Pods | Purpose |
 |-----------|---------|------|---------|
-| `DISABLE_NAMESPACE_RECOMMENDATION` | `false` | processor, recommendation-poller | When `true`, namespace experiment processing is disabled at deployment level. Works alongside the `rosocp.namespace_enabled` Unleash flag. |
+| `DISABLE_NAMESPACE_RECOMMENDATION` | `false` | processor, recommendation-poller | When `true`, namespace experiment processing is disabled at deployment level (hard kill switch). Not a substitute for Unleash — enable `rosocp.namespace_enabled` for the org to process namespace data. |
 | `UPDATE_KRUIZE_PERF_PROFILE` | `false` | processor | When `true`, the processor may update Kruize's performance profile if the running version is older than the target (see `KRUIZE_PERFORMANCE_PROFILE_VERSION` in application config). |
 | `IMAGE` / `IMAGE_TAG` | quay image + build tag | all | Pin a specific container image for testing or rollback |
 | `RBAC_ENABLE` | `true` | api | Enable or disable RBAC checks on API requests (often set to `False` in ephemeral) |
@@ -61,7 +61,7 @@ Org-scoped flags control gradual rollout independent of clowdapp parameters. The
 - Stage UI — https://insights-stage.unleash.devshift.net/
 - Prod UI — https://insights.unleash.devshift.net/
 
-Access to stage/prod Unleash UI requires appropriate internal roles. For local development, Unleash Edge runs via `docker-compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
+Access to stage/prod Unleash UI requires appropriate internal roles. For local development, Unleash Edge runs via `docker compose` with bootstrap config at `.unleash/bootstrap.json` (see [Dev environment setup](Dev-environment-setup-(local))).
 
 See [Architecture Overview](Resource-Optimization-For-Openshift:-Architecture-Overview) for how flags and deployment parameters interact.
 
