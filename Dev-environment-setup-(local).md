@@ -17,6 +17,7 @@ ros-ocp-backend is written in Go. To confirm the current Go version, check the [
 ```bash
 # git clone https://github.com/RedHatInsights/ros-ocp-backend.git
 ```
+Then create `scripts/.env` from `scripts/env.example` (see Local MinIO credentials). make test and make lint do not need these keys.
 
 Update /etc/hosts
 
@@ -32,6 +33,31 @@ Install librdkafka and librdkafka-devel packages
 ```
 
 # Usage
+
+## Local MinIO credentials
+
+`scripts/.env` is gitignored and is not in the repository. Ingress in docker compose reads `MINIO_ACCESS_KEY` and `MINIO_SECRET_KEY` from that file or from your environment. Do not commit real values.
+
+After clone (or after pulling this change):
+```bash
+# cd ros-ocp-backend
+# cp scripts/env.example scripts/.env
+```
+
+Edit `scripts/.env` and set the two MinIO keys. `INGRESS_PORT` can stay 3000. These keys only need to match for local Ingress/MinIO; they are not production secrets.
+Generate local-only keys if you prefer:
+```bash
+# printf 'MINIO_ACCESS_KEY=%s\nMINIO_SECRET_KEY=%s\nINGRESS_PORT=3000\n' \
+    "$(openssl rand -hex 10)" \
+    "$(openssl rand -base64 32)" > scripts/.env
+# chmod 600 scripts/.env
+```
+Or skip the file and export them in the shell before compose:
+```bash
+# export MINIO_ACCESS_KEY=...
+# export MINIO_SECRET_KEY=...
+```
+Do not add scripts/.env to git. If git status shows it, it should be ignored. The committed template is scripts/env.example (empty placeholders only).
 
 ## Run dependent services
 
@@ -156,6 +182,7 @@ Patches to fix bugs or add new features are always appreciated. If you are going
 
    ```bash
    # git add <modifiedFile(s)>
+   # Do not commit scripts/.env. Commit scripts/env.example only if you change the template.
    # git commit -m 'Fixes #<bug> - <message>'
    ```
 
